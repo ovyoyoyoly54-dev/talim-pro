@@ -1,0 +1,14 @@
+{
+  "name": "talim-pro-windows",
+  "version": "1.0.0",
+  "description": "TA'LIM PRO Windows ilovasi (saytni ochadigan o'ram)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . TalimPro --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --ignore=\"^/(dist|node_modules/\\.cache|README\\.md)\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.0"
+  }
+}
