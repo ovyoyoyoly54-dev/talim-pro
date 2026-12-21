@@ -1,6 +1,6 @@
 # TA'LIM PRO — o‘quv markazi boshqaruv platformasi
 
-Django asosidagi boshlang‘ich full-stack loyiha: o‘zbekcha interfeys, responsive dizayn, rollar, guruhlar, darslar, baholar, sabablar, davomat, reyting, jadval va sozlanadigan SMS adapteri.
+O‘quv markazlari uchun Django platformasi: o‘zbekcha/ruscha interfeys, kurs xonalar, rollar (admin, o‘qituvchi, o‘quvchi, ota-ona), darslar, baho va davomat (tuzatish tarixi bilan), uyga vazifa, to‘lovlar, reyting, jadval va SMS/push bildirishnomalar.
 
 ## Muhim eslatma
 
@@ -57,7 +57,8 @@ Demo loginlar: `admin_demo`, `teacher_demo`, `student_demo`, `parent_demo`. Buyr
 ## Asosiy funksiyalar
 - To‘rtta rol va autentifikatsiya
 - O‘qituvchi faqat o‘ziga biriktirilgan dars/guruhlar bilan ishlaydi
-- Maksimal 5 ta guruh (model darajasidagi tekshiruv)
+- Kurs xonalar (o‘quv guruhlari): soni cheklanmagan; xohlasangiz `MAX_STUDY_GROUPS` bilan cheklang. Har rol faqat o‘z xonasini ko‘radi, admin hammasini boshqaradi
+- Dars jurnali: butun sinf davomati, baho va davomatni tuzatish; baho o‘zgarishlari jurnalda saqlanadi
 - 0–10 baho, 8 dan past baho uchun kamida bitta sabab
 - Bir nechta sabab, izoh va davomat
 - O‘rtacha/jami ball reytingi
@@ -183,7 +184,7 @@ docker compose up --build -d
 ```
 
 4. Birinchi administratorni `docker compose exec web python manage.py createsuperuser` bilan yarating. Migratsiyalar app ishga tushganda avtomatik bajariladi; production muhitida `makemigrations` ishlatmang.
-5. Hosting firewall’da faqat zarur web portlarni oching. PostgreSQL porti Compose’da `127.0.0.1` ga bog‘langan, ma'lumotlar volume’da qoladi; muntazam zaxira nusxa oling.
+5. Hosting firewall’da faqat zarur web portlarni oching. PostgreSQL porti Compose’da `127.0.0.1` ga bog‘langan, ma'lumotlar volume’da qoladi; kunlik zaxira nusxa `backup` xizmati orqali `talimpro_backups` volume’iga yoziladi (oxirgi `BACKUP_KEEP_DAYS` kun).
 6. Sayt ishlagach, `/robots.txt` va `/sitemap.xml` ni brauzerda tekshiring.
 
 ### Google Search Console
@@ -202,6 +203,19 @@ Ommaviy bosh sahifa title, description, canonical va Open Graph metama'lumotlari
 Sayt telefon ekraniga moslashadi va qo‘llab-quvvatlanadigan brauzerlarda o‘rnatiladigan PWA sifatida ishlaydi. Internet bo‘lmaganda faqat offline ma'lumot sahifasi ko‘rsatiladi; baho, davomat va boshqa kirilgan sahifalar keshga yozilmaydi.
 
 Android Studio loyihasi `android/` papkasida. Hozircha `siteUrl=https://example.com` namuna qiymati; APK yig‘ishdan oldin uni hostingga chiqqan haqiqiy HTTPS domen bilan almashtiring. Hosting va domen tayyor bo‘lmaguncha APK ishlaydi deb bo‘lmaydi. Repository’da Gradle Wrapper (`gradlew`) yo‘q; Android Studio’da Gradle 8.13 va JDK 17 bilan sync/build qiling yoki loyiha uchun wrapper yarating. Android SDK Platform 36 kerak. **Build → Build Bundle(s) / APK(s) → Build APK(s)** ni tanlang. APK hosted Django saytiga ulanadi, lokal serverni ichiga olmaydi.
+
+### Zaxira nusxadan tiklash
+
+```sh
+docker compose run --rm --entrypoint ls backup /backups                          # mavjud nusxalar
+docker compose cp backup:/backups/talimpro-YYYY-MM-DD.dump ./talimpro.dump       # serverga nusxalash
+docker compose exec -T db pg_restore -U talimpro -d talimpro --clean --if-exists < talimpro.dump
+```
+Yuklangan vazifa fayllari `talimpro_media` volume’ida; ularni alohida zaxiralang. Zaxira nusxalarni ba'zan boshqa serverga ham ko‘chirib turing.
+
+## Testlar va CI
+
+`python manage.py test` (189 ta test). Har push va pull request’da GitHub Actions SQLite va PostgreSQL’da testlarni, migratsiyalar tekshiruvini va Docker build’ni ishga tushiradi (`.github/workflows/ci.yml`). `main` branch’ni himoyalang va shu uchala tekshiruvni majburiy qiling.
 
 ## Yangi imkoniyatlar
 
